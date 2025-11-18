@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Hospital Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --primary-dark: #1F6B45;
+            --primary-light: #4CAF89;
+            --secondary: #4169E1;
+            --accent: #FF6B6B;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #6c757d;
+            --border: #dee2e6;
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .login-box {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-header h1 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-header p {
+            color: var(--gray);
+        }
+        
+        .login-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .login-form .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .login-form .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .login-form .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.1);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-logout {
+            background-color: var(--danger);
+            color: white;
+            padding: 0.5rem 1rem;
+        }
+        
+        .btn-logout:hover {
+            background-color: #c82333;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        /* Main App Styles (Hidden until login) */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        body.logged-in .login-container {
+            display: none;
+        }
+        
+        body.logged-in .app-container {
+            display: flex;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+        
+        .menu-item {
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: var(--accent);
+        }
+        
+        .menu-item.active {
+            background-color: rgba(255,255,255,0.15);
+            border-left-color: var(--accent);
+        }
+        
+        .menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 0;
+            transition: all 0.3s;
+        }
+        
+        .top-nav {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .page-content {
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+        
+        /* Page Styles */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Dashboard Styles */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .stat-card.danger {
+            border-left-color: var(--danger);
+        }
+        
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .stat-card:nth-child(1) .stat-icon {
+            background-color: rgba(46, 139, 87, 0.1);
+            color: var(--primary);
+        }
+        
+        .stat-card:nth-child(2) .stat-icon {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+        }
+        
+        .stat-card:nth-child(3) .stat-icon {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+        
+        .stat-card:nth-child(4) .stat-icon {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Table Styles */
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.1);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        /* Status Badges */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+        
+        .badge-warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+        }
+        
+        .badge-danger {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+        
+        .badge-primary {
+            background-color: rgba(46, 139, 87, 0.1);
+            color: var(--primary);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        /* Report Styles */
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .report-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .chart-placeholder {
+            height: 200px;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            margin-top: 1rem;
+        }
+        
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+            z-index: 3000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .notification-success { border-left-color: var(--success); }
+        .notification-warning { border-left-color: var(--warning); }
+        .notification-error { border-left-color: var(--danger); }
+        
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar-header h2, .sidebar-header p, .menu-item span {
+                display: none;
+            }
+            
+            .menu-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+            
+            .menu-item i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-box {
+                margin: 1rem;
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1><i class="fas fa-hospital"></i> MediCare</h1>
+                <p>Hospital Management System</p>
+            </div>
+            <form class="login-form" id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" class="form-control" id="username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+                </div>
+                <div class="error-message" id="login-error">
+                    <i class="fas fa-exclamation-circle"></i> Invalid username or password
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            <div style="margin-top: 1.5rem; text-align: center; color: var(--gray); font-size: 0.9rem;">
+                <p><strong>Default Login:</strong><br>Username: admin<br>Password: admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application (Hidden until login) -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>MediCare</h2>
+                <p>Hospital Management</p>
+            </div>
+            <div class="sidebar-menu">
+                <a class="menu-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="menu-item" data-page="patients">
+                    <i class="fas fa-user-injured"></i>
+                    <span>Patients</span>
+                </a>
+                <a class="menu-item" data-page="appointments">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Appointments</span>
+                </a>
+                <a class="menu-item" data-page="doctors">
+                    <i class="fas fa-user-md"></i>
+                    <span>Doctors</span>
+                </a>
+                <a class="menu-item" data-page="staff">
+                    <i class="fas fa-users"></i>
+                    <span>Staff</span>
+                </a>
+                <a class="menu-item" data-page="pharmacy">
+                    <i class="fas fa-pills"></i>
+                    <span>Pharmacy</span>
+                </a>
+                <a class="menu-item" data-page="billing">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Billing</span>
+                </a>
+                <a class="menu-item" data-page="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </a>
+                <a class="menu-item" onclick="exportData()">
+                    <i class="fas fa-download"></i>
+                    <span>Export Data</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navigation -->
+            <div class="top-nav">
+                <div>
+                    <h3 id="page-title">Dashboard</h3>
+                </div>
+                <div class="user-info">
+                    <span>Welcome, <strong id="logged-in-user">Admin</strong></span>
+                    <button class="btn btn-logout" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Dashboard Page -->
+                <div class="page active" id="dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <div class="stat-value" id="total-patients">0</div>
+                            <div class="stat-label">Total Patients</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-value" id="today-appointments">0</div>
+                            <div class="stat-label">Today's Appointments</div>
+                        </div>
+                        <div class="stat-card danger">
+                            <div class="stat-icon">
+                                <i class="fas fa-procedures"></i>
+                            </div>
+                            <div class="stat-value" id="current-admissions">0</div>
+                            <div class="stat-label">Current Admissions</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <div class="stat-value" id="medical-staff">0</div>
+                            <div class="stat-label">Medical Staff</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Recent Appointments</div>
+                            <button class="btn btn-primary" onclick="showAppointmentModal()">
+                                <i class="fas fa-plus"></i> New Appointment
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Date & Time</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-appointments">
+                                    <!-- Appointments will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patients Page -->
+                <div class="page" id="patients">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Patient Management</div>
+                            <div>
+                                <button class="btn btn-outline" onclick="exportData()">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                                <button class="btn btn-primary" onclick="showPatientModal()">
+                                    <i class="fas fa-plus"></i> Add Patient
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="patient-search" placeholder="Search patients..." onkeyup="searchPatients()">
+                            </div>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient ID</th>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Condition</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patients-table">
+                                    <!-- Patients will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments Page -->
+                <div class="page" id="appointments">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Appointment Schedule</div>
+                            <button class="btn btn-primary" onclick="showAppointmentModal()">
+                                <i class="fas fa-plus"></i> Schedule Appointment
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Filter by Doctor</label>
+                                    <select class="form-control" id="doctor-filter" onchange="filterAppointments()">
+                                        <option value="">All Doctors</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Filter by Date</label>
+                                    <input type="date" class="form-control" id="date-filter" onchange="filterAppointments()">
+                                </div>
+                            </div>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Appointment ID</th>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Date & Time</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointments-table">
+                                    <!-- Appointments will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Doctors Page -->
+                <div class="page" id="doctors">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Medical Staff</div>
+                            <button class="btn btn-primary" onclick="showDoctorModal()">
+                                <i class="fas fa-plus"></i> Add Doctor
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Doctor ID</th>
+                                        <th>Name</th>
+                                        <th>Specialization</th>
+                                        <th>Contact</th>
+                                        <th>Schedule</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doctors-table">
+                                    <!-- Doctors will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Staff Page -->
+                <div class="page" id="staff">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Hospital Staff</div>
+                            <button class="btn btn-primary" onclick="showStaffModal()">
+                                <i class="fas fa-plus"></i> Add Staff
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Staff ID</th>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th>Department</th>
+                                        <th>Contact</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-table">
+                                    <!-- Staff will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pharmacy Page -->
+                <div class="page" id="pharmacy">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Pharmacy Inventory</div>
+                            <button class="btn btn-primary" onclick="showMedicineModal()">
+                                <i class="fas fa-plus"></i> Add Medicine
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Medicine ID</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Stock</th>
+                                        <th>Price</th>
+                                        <th>Expiry Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pharmacy-table">
+                                    <!-- Medicines will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing Page -->
+                <div class="page" id="billing">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Billing & Invoices</div>
+                            <button class="btn btn-primary" onclick="showBillingModal()">
+                                <i class="fas fa-plus"></i> Create Invoice
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice ID</th>
+                                        <th>Patient</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="billing-table">
+                                    <!-- Bills will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div class="page" id="reports">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Reports & Analytics</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Report Type</label>
+                                    <select class="form-control" id="report-type">
+                                        <option value="patients">Patient Statistics</option>
+                                        <option value="appointments">Appointment Analysis</option>
+                                        <option value="revenue">Revenue Report</option>
+                                        <option value="inventory">Inventory Report</option>
+                                        <option value="doctors">Doctor Performance</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date Range</label>
+                                    <input type="month" class="form-control" id="report-date">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="generateReport()">
+                                <i class="fas fa-download"></i> Generate Report
+                            </button>
+                            <div id="report-content" class="mt-4">
+                                <!-- Report content will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Modals -->
+    <!-- Patient Modal -->
+    <div class="modal" id="patient-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="patient-modal-title">Add New Patient</h4>
+                <button class="close" onclick="closePatientModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="patient-form">
+                    <input type="hidden" id="patient-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="patient-firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="patient-lastname" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="patient-dob" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <select class="form-control" id="patient-gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" class="form-control" id="patient-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="patient-email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" id="patient-address" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Medical Condition</label>
+                        <input type="text" class="form-control" id="patient-condition" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assigned Doctor</label>
+                        <select class="form-control" id="patient-doctor" required>
+                            <option value="">Select Doctor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" id="patient-status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Discharged">Discharged</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closePatientModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="savePatient()">Save Patient</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div class="modal" id="appointment-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="appointment-modal-title">Schedule Appointment</h4>
+                <button class="close" onclick="closeAppointmentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="appointment-form">
+                    <input type="hidden" id="appointment-id">
+                    <div class="form-group">
+                        <label class="form-label">Patient</label>
+                        <select class="form-control" id="appointment-patient" required>
+                            <option value="">Select Patient</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Doctor</label>
+                        <select class="form-control" id="appointment-doctor" required>
+                            <option value="">Select Doctor</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="appointment-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Time</label>
+                            <input type="time" class="form-control" id="appointment-time" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Appointment Type</label>
+                        <select class="form-control" id="appointment-type" required>
+                            <option value="Consultation">Consultation</option>
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Routine Checkup">Routine Checkup</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason</label>
+                        <textarea class="form-control" id="appointment-reason" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" id="appointment-status" required>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeAppointmentModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAppointment()">Save Appointment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Modal -->
+    <div class="modal" id="doctor-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="doctor-modal-title">Add New Doctor</h4>
+                <button class="close" onclick="closeDoctorModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="doctor-form">
+                    <input type="hidden" id="doctor-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="doctor-firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="doctor-lastname" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Specialization</label>
+                        <select class="form-control" id="doctor-specialization" required>
+                            <option value="">Select Specialization</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="Psychiatry">Psychiatry</option>
+                            <option value="Surgery">Surgery</option>
+                            <option value="Radiology">Radiology</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Email</label>
+                        <input type="email" class="form-control" id="doctor-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="doctor-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Schedule</label>
+                        <input type="text" class="form-control" id="doctor-schedule" placeholder="e.g., Mon-Fri, 9AM-5PM" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" id="doctor-status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeDoctorModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveDoctor()">Save Doctor</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Modal -->
+    <div class="modal" id="staff-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="staff-modal-title">Add New Staff</h4>
+                <button class="close" onclick="closeStaffModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="staff-form">
+                    <input type="hidden" id="staff-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="staff-firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="staff-lastname" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-control" id="staff-role" required>
+                            <option value="">Select Role</option>
+                            <option value="Nurse">Nurse</option>
+                            <option value="Receptionist">Receptionist</option>
+                            <option value="Lab Technician">Lab Technician</option>
+                            <option value="Pharmacist">Pharmacist</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Cleaner">Cleaner</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <input type="text" class="form-control" id="staff-department" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Email</label>
+                        <input type="email" class="form-control" id="staff-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="staff-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" id="staff-status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeStaffModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveStaff()">Save Staff</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medicine Modal -->
+    <div class="modal" id="medicine-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="medicine-modal-title">Add New Medicine</h4>
+                <button class="close" onclick="closeMedicineModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="medicine-form">
+                    <input type="hidden" id="medicine-id">
+                    <div class="form-group">
+                        <label class="form-label">Medicine Name</label>
+                        <input type="text" class="form-control" id="medicine-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-control" id="medicine-category" required>
+                            <option value="">Select Category</option>
+                            <option value="Antibiotic">Antibiotic</option>
+                            <option value="Analgesic">Analgesic</option>
+                            <option value="Antihypertensive">Antihypertensive</option>
+                            <option value="Antidiabetic">Antidiabetic</option>
+                            <option value="Vitamin">Vitamin</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Stock Quantity</label>
+                            <input type="number" class="form-control" id="medicine-stock" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Price ($)</label>
+                            <input type="number" class="form-control" id="medicine-price" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="date" class="form-control" id="medicine-expiry" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Supplier</label>
+                        <input type="text" class="form-control" id="medicine-supplier">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeMedicineModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveMedicine()">Save Medicine</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Modal -->
+    <div class="modal" id="billing-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="billing-modal-title">Create Invoice</h4>
+                <button class="close" onclick="closeBillingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="billing-form">
+                    <input type="hidden" id="billing-id">
+                    <div class="form-group">
+                        <label class="form-label">Patient</label>
+                        <select class="form-control" id="billing-patient" required>
+                            <option value="">Select Patient</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Service Description</label>
+                        <textarea class="form-control" id="billing-description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Amount ($)</label>
+                            <input type="number" class="form-control" id="billing-amount" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="billing-date" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" id="billing-status" required>
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Overdue">Overdue</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeBillingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveBilling()">Save Invoice</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== LOGIN SYSTEM ==========
+        const ADMIN_CREDENTIALS = {
+            username: 'admin',
+            password: 'admin123'
+        };
+
+        // Check if user is already logged in
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn === 'true') {
+                document.body.classList.add('logged-in');
+                initializeApp();
+            }
+        }
+
+        // Login Function
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('login-error');
+            
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                // Successful login
+                localStorage.setItem('isLoggedIn', 'true');
+                document.body.classList.add('logged-in');
+                initializeApp();
+                errorElement.style.display = 'none';
+            } else {
+                // Failed login
+                errorElement.style.display = 'block';
+                document.getElementById('password').value = '';
+                document.getElementById('password').focus();
+            }
+        }
+
+        // Logout Function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.setItem('isLoggedIn', 'false');
+                document.body.classList.remove('logged-in');
+                document.getElementById('login-form').reset();
+            }
+        }
+
+        // Initialize login form
+        document.getElementById('login-form').addEventListener('submit', handleLogin);
+
+        // Check login status on page load
+        document.addEventListener('DOMContentLoaded', checkLoginStatus);
+
+        // ========== HOSPITAL MANAGEMENT SYSTEM ==========
+        // Data Storage
+        let hospitalData = {
+            patients: JSON.parse(localStorage.getItem('patients')) || [],
+            appointments: JSON.parse(localStorage.getItem('appointments')) || [],
+            doctors: JSON.parse(localStorage.getItem('doctors')) || [
+                { id: 1, firstName: "Sarah", lastName: "Johnson", specialization: "Cardiology", email: "sarah.j@medicare.com", phone: "+1-555-1001", schedule: "Mon-Fri, 9AM-5PM", status: "Active" },
+                { id: 2, firstName: "Michael", lastName: "Brown", specialization: "Neurology", email: "michael.b@medicare.com", phone: "+1-555-1002", schedule: "Mon-Sat, 8AM-4PM", status: "Active" },
+                { id: 3, firstName: "Emily", lastName: "Davis", specialization: "Pediatrics", email: "emily.d@medicare.com", phone: "+1-555-1003", schedule: "Tue-Sat, 10AM-6PM", status: "Active" }
+            ],
+            staff: JSON.parse(localStorage.getItem('staff')) || [
+                { id: 1, firstName: "Jennifer", lastName: "Wilson", role: "Nurse", department: "Emergency", email: "jennifer.w@medicare.com", phone: "+1-555-2001", status: "Active" },
+                { id: 2, firstName: "Robert", lastName: "Taylor", role: "Receptionist", department: "Front Desk", email: "robert.t@medicare.com", phone: "+1-555-2002", status: "Active" }
+            ],
+            medicines: JSON.parse(localStorage.getItem('medicines')) || [
+                { id: 1, name: "Amoxicillin", category: "Antibiotic", stock: 150, price: 12.50, expiryDate: "2024-12-31", supplier: "PharmaCorp" },
+                { id: 2, name: "Ibuprofen", category: "Analgesic", stock: 200, price: 8.75, expiryDate: "2025-06-30", supplier: "MediSupply" }
+            ],
+            bills: JSON.parse(localStorage.getItem('bills')) || [
+                { id: 1, patientId: 1, patientName: "John Smith", description: "Consultation and tests", amount: 150.00, date: new Date().toISOString().split('T')[0], status: "Paid" }
+            ]
+        };
+
+        // Initialize the application
+        function initializeApp() {
+            updateDashboardStats();
+            loadPatientsTable();
+            loadAppointmentsTable();
+            loadDoctorsTable();
+            loadStaffTable();
+            loadPharmacyTable();
+            loadBillingTable();
+            populateDoctorDropdowns();
+            setupNavigation();
+            startDashboardUpdates();
+        }
+
+        function setupNavigation() {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    if (this.getAttribute('onclick')) return;
+                    
+                    e.preventDefault();
+                    
+                    document.querySelectorAll('.menu-item').forEach(i => {
+                        i.classList.remove('active');
+                    });
+                    
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.page').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    
+                    const pageId = this.getAttribute('data-page');
+                    if (pageId) {
+                        document.getElementById(pageId).classList.add('active');
+                        document.getElementById('page-title').textContent = 
+                            this.querySelector('span').textContent;
+                    }
+                });
+            });
+        }
+
+        // Dashboard Functions
+        function updateDashboardStats() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayAppointments = hospitalData.appointments.filter(apt => 
+                apt.date === today && apt.status !== 'Cancelled'
+            ).length;
+
+            document.getElementById('total-patients').textContent = hospitalData.patients.length;
+            document.getElementById('today-appointments').textContent = todayAppointments;
+            document.getElementById('current-admissions').textContent = 
+                hospitalData.patients.filter(p => p.status === 'Active').length;
+            document.getElementById('medical-staff').textContent = hospitalData.doctors.length;
+
+            loadRecentAppointments();
+        }
+
+        function loadRecentAppointments() {
+            const tableBody = document.getElementById('recent-appointments');
+            tableBody.innerHTML = '';
+
+            const recentApps = hospitalData.appointments
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+
+            recentApps.forEach(appointment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${appointment.patientName}</td>
+                    <td>${appointment.doctorName}</td>
+                    <td>${formatDate(appointment.date)} at ${appointment.time}</td>
+                    <td><span class="badge ${getStatusBadge(appointment.status)}">${appointment.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editAppointment(${appointment.id})">View</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Patient Management
+        function loadPatientsTable() {
+            const tableBody = document.getElementById('patients-table');
+            tableBody.innerHTML = '';
+            
+            hospitalData.patients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.patientId}</td>
+                    <td>${patient.firstName} ${patient.lastName}</td>
+                    <td>${calculateAge(patient.dob)}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.condition}</td>
+                    <td><span class="badge ${getStatusBadge(patient.status)}">${patient.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editPatient(${patient.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePatient(${patient.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function showPatientModal(patientId = null) {
+            const modal = document.getElementById('patient-modal');
+            const title = document.getElementById('patient-modal-title');
+            
+            populateDoctorDropdowns();
+            
+            if (patientId) {
+                title.textContent = 'Edit Patient';
+                const patient = hospitalData.patients.find(p => p.id === patientId);
+                if (patient) {
+                    document.getElementById('patient-id').value = patient.id;
+                    document.getElementById('patient-firstname').value = patient.firstName;
+                    document.getElementById('patient-lastname').value = patient.lastName;
+                    document.getElementById('patient-dob').value = patient.dob;
+                    document.getElementById('patient-gender').value = patient.gender;
+                    document.getElementById('patient-phone').value = patient.phone;
+                    document.getElementById('patient-email').value = patient.email || '';
+                    document.getElementById('patient-address').value = patient.address || '';
+                    document.getElementById('patient-condition').value = patient.condition;
+                    document.getElementById('patient-doctor').value = patient.doctorId;
+                    document.getElementById('patient-status').value = patient.status;
+                }
+            } else {
+                title.textContent = 'Add New Patient';
+                document.getElementById('patient-form').reset();
+                document.getElementById('patient-id').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closePatientModal() {
+            document.getElementById('patient-modal').classList.remove('active');
+        }
+
+        function savePatient() {
+            const form = document.getElementById('patient-form');
+            if (!form.checkValidity()) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const patientId = document.getElementById('patient-id').value;
+            const patientData = {
+                id: patientId ? parseInt(patientId) : Date.now(),
+                patientId: patientId ? hospitalData.patients.find(p => p.id == patientId).patientId : `P${String(hospitalData.patients.length + 1).padStart(3, '0')}`,
+                firstName: document.getElementById('patient-firstname').value,
+                lastName: document.getElementById('patient-lastname').value,
+                dob: document.getElementById('patient-dob').value,
+                gender: document.getElementById('patient-gender').value,
+                phone: document.getElementById('patient-phone').value,
+                email: document.getElementById('patient-email').value,
+                address: document.getElementById('patient-address').value,
+                condition: document.getElementById('patient-condition').value,
+                doctorId: parseInt(document.getElementById('patient-doctor').value),
+                status: document.getElementById('patient-status').value,
+                createdAt: new Date().toISOString()
+            };
+
+            if (patientId) {
+                const index = hospitalData.patients.findIndex(p => p.id == patientId);
+                hospitalData.patients[index] = patientData;
+                showNotification('Patient updated successfully!', 'success');
+            } else {
+                hospitalData.patients.push(patientData);
+                showNotification('Patient added successfully!', 'success');
+            }
+
+            saveToStorage();
+            loadPatientsTable();
+            updateDashboardStats();
+            closePatientModal();
+        }
+
+        function editPatient(id) {
+            showPatientModal(id);
+        }
+
+        function deletePatient(id) {
+            if (confirm('Are you sure you want to delete this patient?')) {
+                hospitalData.patients = hospitalData.patients.filter(p => p.id !== id);
+                saveToStorage();
+                loadPatientsTable();
+                updateDashboardStats();
+                showNotification('Patient deleted successfully!', 'success');
+            }
+        }
+
+        function searchPatients() {
+            const searchTerm = document.getElementById('patient-search').value.toLowerCase();
+            const filteredPatients = hospitalData.patients.filter(patient =>
+                patient.firstName.toLowerCase().includes(searchTerm) ||
+                patient.lastName.toLowerCase().includes(searchTerm) ||
+                patient.patientId.toLowerCase().includes(searchTerm) ||
+                patient.condition.toLowerCase().includes(searchTerm)
+            );
+            
+            const tableBody = document.getElementById('patients-table');
+            tableBody.innerHTML = '';
+            
+            filteredPatients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.patientId}</td>
+                    <td>${patient.firstName} ${patient.lastName}</td>
+                    <td>${calculateAge(patient.dob)}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.condition}</td>
+                    <td><span class="badge ${getStatusBadge(patient.status)}">${patient.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editPatient(${patient.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePatient(${patient.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Appointment Management
+        function loadAppointmentsTable() {
+            const tableBody = document.getElementById('appointments-table');
+            tableBody.innerHTML = '';
+            
+            hospitalData.appointments.forEach(appointment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${appointment.appointmentId}</td>
+                    <td>${appointment.patientName}</td>
+                    <td>${appointment.doctorName}</td>
+                    <td>${formatDate(appointment.date)} at ${appointment.time}</td>
+                    <td>${appointment.type}</td>
+                    <td><span class="badge ${getStatusBadge(appointment.status)}">${appointment.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editAppointment(${appointment.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteAppointment(${appointment.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function showAppointmentModal(appointmentId = null) {
+            const modal = document.getElementById('appointment-modal');
+            const title = document.getElementById('appointment-modal-title');
+            
+            populatePatientDropdown();
+            populateDoctorDropdown();
+            
+            if (appointmentId) {
+                title.textContent = 'Edit Appointment';
+                const appointment = hospitalData.appointments.find(a => a.id === appointmentId);
+                if (appointment) {
+                    document.getElementById('appointment-id').value = appointment.id;
+                    document.getElementById('appointment-patient').value = appointment.patientId;
+                    document.getElementById('appointment-doctor').value = appointment.doctorId;
+                    document.getElementById('appointment-date').value = appointment.date;
+                    document.getElementById('appointment-time').value = appointment.time;
+                    document.getElementById('appointment-type').value = appointment.type;
+                    document.getElementById('appointment-reason').value = appointment.reason;
+                    document.getElementById('appointment-status').value = appointment.status;
+                }
+            } else {
+                title.textContent = 'Schedule Appointment';
+                document.getElementById('appointment-form').reset();
+                document.getElementById('appointment-id').value = '';
+                document.getElementById('appointment-date').value = new Date().toISOString().split('T')[0];
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeAppointmentModal() {
+            document.getElementById('appointment-modal').classList.remove('active');
+        }
+
+        function saveAppointment() {
+            const form = document.getElementById('appointment-form');
+            if (!form.checkValidity()) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const patient = hospitalData.patients.find(p => p.id == document.getElementById('appointment-patient').value);
+            const doctor = hospitalData.doctors.find(d => d.id == document.getElementById('appointment-doctor').value);
+
+            const appointmentId = document.getElementById('appointment-id').value;
+            const appointmentData = {
+                id: appointmentId ? parseInt(appointmentId) : Date.now(),
+                appointmentId: appointmentId ? hospitalData.appointments.find(a => a.id == appointmentId).appointmentId : `APT${String(hospitalData.appointments.length + 1).padStart(3, '0')}`,
+                patientId: parseInt(document.getElementById('appointment-patient').value),
+                patientName: patient ? `${patient.firstName} ${patient.lastName}` : '',
+                doctorId: parseInt(document.getElementById('appointment-doctor').value),
+                doctorName: doctor ? `${doctor.firstName} ${doctor.lastName}` : '',
+                date: document.getElementById('appointment-date').value,
+                time: document.getElementById('appointment-time').value,
+                type: document.getElementById('appointment-type').value,
+                reason: document.getElementById('appointment-reason').value,
+                status: document.getElementById('appointment-status').value,
+                createdAt: new Date().toISOString()
+            };
+
+            if (appointmentId) {
+                const index = hospitalData.appointments.findIndex(a => a.id == appointmentId);
+                hospitalData.appointments[index] = appointmentData;
+                showNotification('Appointment updated successfully!', 'success');
+            } else {
+                hospitalData.appointments.push(appointmentData);
+                showNotification('Appointment scheduled successfully!', 'success');
+            }
+
+            saveToStorage();
+            loadAppointmentsTable();
+            updateDashboardStats();
+            closeAppointmentModal();
+        }
+
+        function editAppointment(id) {
+            showAppointmentModal(id);
+        }
+
+        function deleteAppointment(id) {
+            if (confirm('Are you sure you want to delete this appointment?')) {
+                hospitalData.appointments = hospitalData.appointments.filter(a => a.id !== id);
+                saveToStorage();
+                loadAppointmentsTable();
+                updateDashboardStats();
+                showNotification('Appointment deleted successfully!', 'success');
+            }
+        }
+
+        function filterAppointments() {
+            const doctorFilter = document.getElementById('doctor-filter').value;
+            const dateFilter = document.getElementById('date-filter').value;
+            
+            let filteredAppointments = hospitalData.appointments;
+            
+            if (doctorFilter) {
+                filteredAppointments = filteredAppointments.filter(a => a.doctorId == doctorFilter);
+            }
+            
+            if (dateFilter) {
+                filteredAppointments = filteredAppointments.filter(a => a.date === dateFilter);
+            }
+            
+            const tableBody = document.getElementById('appointments-table');
+            tableBody.innerHTML = '';
+            
+            filteredAppointments.forEach(appointment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${appointment.appointmentId}</td>
+                    <td>${appointment.patientName}</td>
+                    <td>${appointment.doctorName}</td>
+                    <td>${formatDate(appointment.date)} at ${appointment.time}</td>
+                    <td>${appointment.type}</td>
+                    <td><span class="badge ${getStatusBadge(appointment.status)}">${appointment.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editAppointment(${appointment.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteAppointment(${appointment.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Doctor Management
+        function loadDoctorsTable() {
+            const tableBody = document.getElementById('doctors-table');
+            tableBody.innerHTML = '';
+            
+            hospitalData.doctors.forEach(doctor => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>DOC-${String(doctor.id).padStart(3, '0')}</td>
+                    <td>Dr. ${doctor.firstName} ${doctor.lastName}</td>
+                    <td>${doctor.specialization}</td>
+                    <td>${doctor.phone}<br>${doctor.email}</td>
+                    <td>${doctor.schedule}</td>
+                    <td><span class="badge ${getStatusBadge(doctor.status)}">${doctor.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editDoctor(${doctor.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteDoctor(${doctor.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function showDoctorModal(doctorId = null) {
+            const modal = document.getElementById('doctor-modal');
+            const title = document.getElementById('doctor-modal-title');
+            
+            if (doctorId) {
+                title.textContent = 'Edit Doctor';
+                const doctor = hospitalData.doctors.find(d => d.id === doctorId);
+                if (doctor) {
+                    document.getElementById('doctor-id').value = doctor.id;
+                    document.getElementById('doctor-firstname').value = doctor.firstName;
+                    document.getElementById('doctor-lastname').value = doctor.lastName;
+                    document.getElementById('doctor-specialization').value = doctor.specialization;
+                    document.getElementById('doctor-email').value = doctor.email;
+                    document.getElementById('doctor-phone').value = doctor.phone;
+                    document.getElementById('doctor-schedule').value = doctor.schedule;
+                    document.getElementById('doctor-status').value = doctor.status;
+                }
+            } else {
+                title.textContent = 'Add New Doctor';
+                document.getElementById('doctor-form').reset();
+                document.getElementById('doctor-id').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeDoctorModal() {
+            document.getElementById('doctor-modal').classList.remove('active');
+        }
+
+        function saveDoctor() {
+            const form = document.getElementById('doctor-form');
+            if (!form.checkValidity()) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const doctorId = document.getElementById('doctor-id').value;
+            const doctorData = {
+                id: doctorId ? parseInt(doctorId) : Date.now(),
+                firstName: document.getElementById('doctor-firstname').value,
+                lastName: document.getElementById('doctor-lastname').value,
+                specialization: document.getElementById('doctor-specialization').value,
+                email: document.getElementById('doctor-email').value,
+                phone: document.getElementById('doctor-phone').value,
+                schedule: document.getElementById('doctor-schedule').value,
+                status: document.getElementById('doctor-status').value
+            };
+
+            if (doctorId) {
+                const index = hospitalData.doctors.findIndex(d => d.id == doctorId);
+                hospitalData.doctors[index] = doctorData;
+                showNotification('Doctor updated successfully!', 'success');
+            } else {
+                hospitalData.doctors.push(doctorData);
+                showNotification('Doctor added successfully!', 'success');
+            }
+
+            saveToStorage();
+            loadDoctorsTable();
+            updateDashboardStats();
+            populateDoctorDropdowns();
+            closeDoctorModal();
+        }
+
+        function editDoctor(id) {
+            showDoctorModal(id);
+        }
+
+        function deleteDoctor(id) {
+            if (confirm('Are you sure you want to delete this doctor?')) {
+                hospitalData.doctors = hospitalData.doctors.filter(d => d.id !== id);
+                saveToStorage();
+                loadDoctorsTable();
+                updateDashboardStats();
+                populateDoctorDropdowns();
+                showNotification('Doctor deleted successfully!', 'success');
+            }
+        }
+
+        // Staff Management
+        function loadStaffTable() {
+            const tableBody = document.getElementById('staff-table');
+            tableBody.innerHTML = '';
+            
+            hospitalData.staff.forEach(staff => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>STF-${String(staff.id).padStart(3, '0')}</td>
+                    <td>${staff.firstName} ${staff.lastName}</td>
+                    <td>${staff.role}</td>
+                    <td>${staff.department}</td>
+                    <td>${staff.phone}<br>${staff.email}</td>
+                    <td><span class="badge ${getStatusBadge(staff.status)}">${staff.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editStaff(${staff.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteStaff(${staff.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function showStaffModal(staffId = null) {
+            const modal = document.getElementById('staff-modal');
+            const title = document.getElementById('staff-modal-title');
+            
+            if (staffId) {
+                title.textContent = 'Edit Staff';
+                const staff = hospitalData.staff.find(s => s.id === staffId);
+                if (staff) {
+                    document.getElementById('staff-id').value = staff.id;
+                    document.getElementById('staff-firstname').value = staff.firstName;
+                    document.getElementById('staff-lastname').value = staff.lastName;
+                    document.getElementById('staff-role').value = staff.role;
+                    document.getElementById('staff-department').value = staff.department;
+                    document.getElementById('staff-email').value = staff.email;
+                    document.getElementById('staff-phone').value = staff.phone;
+                    document.getElementById('staff-status').value = staff.status;
+                }
+            } else {
+                title.textContent = 'Add New Staff';
+                document.getElementById('staff-form').reset();
+                document.getElementById('staff-id').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeStaffModal() {
+            document.getElementById('staff-modal').classList.remove('active');
+        }
+
+        function saveStaff() {
+            const form = document.getElementById('staff-form');
+            if (!form.checkValidity()) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const staffId = document.getElementById('staff-id').value;
+            const staffData = {
+                id: staffId ? parseInt(staffId) : Date.now(),
+                firstName: document.getElementById('staff-firstname').value,
+                lastName: document.getElementById('staff-lastname').value,
+                role: document.getElementById('staff-role').value,
+                department: document.getElementById('staff-department').value,
+                email: document.getElementById('staff-email').value,
+                phone: document.getElementById('staff-phone').value,
+                status: document.getElementById('staff-status').value
+            };
+
+            if (staffId) {
+                const index = hospitalData.staff.findIndex(s => s.id == staffId);
+                hospitalData.staff[index] = staffData;
+                showNotification('Staff updated successfully!', 'success');
+            } else {
+                hospitalData.staff.push(staffData);
+                showNotification('Staff added successfully!', 'success');
+            }
+
+            saveToStorage();
+            loadStaffTable();
+            closeStaffModal();
+        }
+
+        function editStaff(id) {
+            showStaffModal(id);
+        }
+
+        function deleteStaff(id) {
+            if (confirm('Are you sure you want to delete this staff member?')) {
+                hospitalData.staff = hospitalData.staff.filter(s => s.id !== id);
+                saveToStorage();
+                loadStaffTable();
+                showNotification('Staff deleted successfully!', 'success');
+            }
+        }
+
+        // Pharmacy Management
+        function loadPharmacyTable() {
+            const tableBody = document.getElementById('pharmacy-table');
+            tableBody.innerHTML = '';
+            
+            hospitalData.medicines.forEach(medicine => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>MED-${String(medicine.id).padStart(3, '0')}</td>
+                    <td>${medicine.name}</td>
+                    <td>${medicine.category}</td>
+                    <td>${medicine.stock}</td>
+                    <td>$${medicine.price.toFixed(2)}</td>
+                    <td>${formatDate(medicine.expiryDate)}</td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editMedicine(${medicine.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMedicine(${medicine.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function showMedicineModal(medicineId = null) {
+            const modal = document.getElementById('medicine-modal');
+            const title = document.getElementById('medicine-modal-title');
+            
+            if (medicineId) {
+                title.textContent = 'Edit Medicine';
+                const medicine = hospitalData.medicines.find(m => m.id === medicineId);
+                if (medicine) {
+                    document.getElementById('medicine-id').value = medicine.id;
+                    document.getElementById('medicine-name').value = medicine.name;
+                    document.getElementById('medicine-category').value = medicine.category;
+                    document.getElementById('medicine-stock').value = medicine.stock;
+                    document.getElementById('medicine-price').value = medicine.price;
+                    document.getElementById('medicine-expiry').value = medicine.expiryDate;
+                    document.getElementById('medicine-supplier').value = medicine.supplier || '';
+                }
+            } else {
+                title.textContent = 'Add New Medicine';
+                document.getElementById('medicine-form').reset();
+                document.getElementById('medicine-id').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeMedicineModal() {
+            document.getElementById('medicine-modal').classList.remove('active');
+        }
+
+        function saveMedicine() {
+            const form = document.getElementById('medicine-form');
+            if (!form.checkValidity()) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const medicineId = document.getElementById('medicine-id').value;
+            const medicineData = {
+                id: medicineId ? parseInt(medicineId) : Date.now(),
+                name: document.getElementById('medicine-name').value,
+                category: document.getElementById('medicine-category').value,
+                stock: parseInt(document.getElementById('medicine-stock').value),
+                price: parseFloat(document.getElementById('medicine-price').value),
+                expiryDate: document.getElementById('medicine-expiry').value,
+                supplier: document.getElementById('medicine-supplier').value
+            };
+
+            if (medicineId) {
+                const index = hospitalData.medicines.findIndex(m => m.id == medicineId);
+                hospitalData.medicines[index] = medicineData;
+                showNotification('Medicine updated successfully!', 'success');
+            } else {
+                hospitalData.medicines.push(medicineData);
+                showNotification('Medicine added successfully!', 'success');
+            }
+
+            saveToStorage();
+            loadPharmacyTable();
+            closeMedicineModal();
+        }
+
+        function editMedicine(id) {
+            showMedicineModal(id);
+        }
+
+        function deleteMedicine(id) {
+            if (confirm('Are you sure you want to delete this medicine?')) {
+                hospitalData.medicines = hospitalData.medicines.filter(m => m.id !== id);
+                saveToStorage();
+                loadPharmacyTable();
+                showNotification('Medicine deleted successfully!', 'success');
+            }
+        }
+
+        // Billing Management
+        function loadBillingTable() {
+            const tableBody = document.getElementById('billing-table');
+            tableBody.innerHTML = '';
+            
+            hospitalData.bills.forEach(bill => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>INV-${String(bill.id).padStart(3, '0')}</td>
+                    <td>${bill.patientName}</td>
+                    <td>$${bill.amount.toFixed(2)}</td>
+                    <td>${formatDate(bill.date)}</td>
+                    <td><span class="badge ${getStatusBadge(bill.status)}">${bill.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="editBilling(${bill.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteBilling(${bill.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function showBillingModal(billingId = null) {
+            const modal = document.getElementById('billing-modal');
+            const title = document.getElementById('billing-modal-title');
+            
+            populateBillingPatientDropdown();
+            
+            if (billingId) {
+                title.textContent = 'Edit Invoice';
+                const bill = hospitalData.bills.find(b => b.id === billingId);
+                if (bill) {
+                    document.getElementById('billing-id').value = bill.id;
+                    document.getElementById('billing-patient').value = bill.patientId;
+                    document.getElementById('billing-description').value = bill.description;
+                    document.getElementById('billing-amount').value = bill.amount;
+                    document.getElementById('billing-date').value = bill.date;
+                    document.getElementById('billing-status').value = bill.status;
+                }
+            } else {
+                title.textContent = 'Create Invoice';
+                document.getElementById('billing-form').reset();
+                document.getElementById('billing-id').value = '';
+                document.getElementById('billing-date').value = new Date().toISOString().split('T')[0];
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeBillingModal() {
+            document.getElementById('billing-modal').classList.remove('active');
+        }
+
+        function saveBilling() {
+            const form = document.getElementById('billing-form');
+            if (!form.checkValidity()) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const patient = hospitalData.patients.find(p => p.id == document.getElementById('billing-patient').value);
+
+            const billingId = document.getElementById('billing-id').value;
+            const billingData = {
+                id: billingId ? parseInt(billingId) : Date.now(),
+                patientId: parseInt(document.getElementById('billing-patient').value),
+                patientName: patient ? `${patient.firstName} ${patient.lastName}` : '',
+                description: document.getElementById('billing-description').value,
+                amount: parseFloat(document.getElementById('billing-amount').value),
+                date: document.getElementById('billing-date').value,
+                status: document.getElementById('billing-status').value
+            };
+
+            if (billingId) {
+                const index = hospitalData.bills.findIndex(b => b.id == billingId);
+                hospitalData.bills[index] = billingData;
+                showNotification('Invoice updated successfully!', 'success');
+            } else {
+                hospitalData.bills.push(billingData);
+                showNotification('Invoice created successfully!', 'success');
+            }
+
+            saveToStorage();
+            loadBillingTable();
+            closeBillingModal();
+        }
+
+        function editBilling(id) {
+            showBillingModal(id);
+        }
+
+        function deleteBilling(id) {
+            if (confirm('Are you sure you want to delete this invoice?')) {
+                hospitalData.bills = hospitalData.bills.filter(b => b.id !== id);
+                saveToStorage();
+                loadBillingTable();
+                showNotification('Invoice deleted successfully!', 'success');
+            }
+        }
+
+        // Utility Functions
+        function populateDoctorDropdowns() {
+            const doctorSelects = document.querySelectorAll('select[id$="doctor"]');
+            doctorSelects.forEach(select => {
+                select.innerHTML = '<option value="">Select Doctor</option>';
+                hospitalData.doctors.forEach(doctor => {
+                    const option = document.createElement('option');
+                    option.value = doctor.id;
+                    option.textContent = `Dr. ${doctor.firstName} ${doctor.lastName}`;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function populatePatientDropdown() {
+            const select = document.getElementById('appointment-patient');
+            select.innerHTML = '<option value="">Select Patient</option>';
+            hospitalData.patients.forEach(patient => {
+                const option = document.createElement('option');
+                option.value = patient.id;
+                option.textContent = `${patient.firstName} ${patient.lastName} (${patient.patientId})`;
+                select.appendChild(option);
+            });
+        }
+
+        function populateBillingPatientDropdown() {
+            const select = document.getElementById('billing-patient');
+            select.innerHTML = '<option value="">Select Patient</option>';
+            hospitalData.patients.forEach(patient => {
+                const option = document.createElement('option');
+                option.value = patient.id;
+                option.textContent = `${patient.firstName} ${patient.lastName} (${patient.patientId})`;
+                select.appendChild(option);
+            });
+        }
+
+        function populateDoctorDropdown() {
+            const select = document.getElementById('appointment-doctor');
+            select.innerHTML = '<option value="">Select Doctor</option>';
+            hospitalData.doctors.forEach(doctor => {
+                const option = document.createElement('option');
+                option.value = doctor.id;
+                option.textContent = `Dr. ${doctor.firstName} ${doctor.lastName}`;
+                select.appendChild(option);
+            });
+
+            const filterSelect = document.getElementById('doctor-filter');
+            filterSelect.innerHTML = '<option value="">All Doctors</option>';
+            hospitalData.doctors.forEach(doctor => {
+                const option = document.createElement('option');
+                option.value = doctor.id;
+                option.textContent = `Dr. ${doctor.firstName} ${doctor.lastName}`;
+                filterSelect.appendChild(option);
+            });
+        }
+
+        function calculateAge(dob) {
+            const birthDate = new Date(dob);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            return age;
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'Active':
+                case 'Confirmed':
+                case 'Completed':
+                case 'Paid':
+                    return 'badge-success';
+                case 'Scheduled':
+                case 'Pending':
+                    return 'badge-warning';
+                case 'Inactive':
+                case 'Cancelled':
+                case 'Overdue':
+                    return 'badge-danger';
+                default:
+                    return 'badge-primary';
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('patients', JSON.stringify(hospitalData.patients));
+            localStorage.setItem('appointments', JSON.stringify(hospitalData.appointments));
+            localStorage.setItem('doctors', JSON.stringify(hospitalData.doctors));
+            localStorage.setItem('staff', JSON.stringify(hospitalData.staff));
+            localStorage.setItem('medicines', JSON.stringify(hospitalData.medicines));
+            localStorage.setItem('bills', JSON.stringify(hospitalData.bills));
+            autoBackup();
+        }
+
+        function autoBackup() {
+            const backupData = {
+                timestamp: new Date().toISOString(),
+                data: hospitalData
+            };
+            localStorage.setItem('hospital_backup', JSON.stringify(backupData));
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-${getNotificationIcon(type)}"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()">&times;</button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        function getNotificationIcon(type) {
+            const icons = {
+                'info': 'info-circle',
+                'success': 'check-circle',
+                'warning': 'exclamation-triangle',
+                'error': 'times-circle'
+            };
+            return icons[type] || 'info-circle';
+        }
+
+        // Export Data Function
+        function exportData() {
+            const dataStr = JSON.stringify(hospitalData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `hospital_data_backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showNotification('Data exported successfully!', 'success');
+        }
+
+        // Dashboard Auto Updates
+        function startDashboardUpdates() {
+            setInterval(updateDashboardStats, 30000);
+        }
+
+        // Report Generation
+        function generateReport() {
+            const reportType = document.getElementById('report-type').value;
+            const reportDate = document.getElementById('report-date').value;
+            const reportContent = document.getElementById('report-content');
+            
+            let reportHTML = '<div class="report-grid">';
+            
+            switch(reportType) {
+                case 'patients':
+                    reportHTML += `
+                        <div class="report-card">
+                            <h5>Patient Statistics</h5>
+                            <p><strong>Total Patients:</strong> ${hospitalData.patients.length}</p>
+                            <p><strong>Active Patients:</strong> ${hospitalData.patients.filter(p => p.status === 'Active').length}</p>
+                            <p><strong>Discharged Patients:</strong> ${hospitalData.patients.filter(p => p.status === 'Discharged').length}</p>
+                            <div class="chart-placeholder">Patient Distribution Chart</div>
+                        </div>
+                        <div class="report-card">
+                            <h5>Gender Distribution</h5>
+                            <p><strong>Male:</strong> ${hospitalData.patients.filter(p => p.gender === 'Male').length}</p>
+                            <p><strong>Female:</strong> ${hospitalData.patients.filter(p => p.gender === 'Female').length}</p>
+                            <p><strong>Other:</strong> ${hospitalData.patients.filter(p => p.gender === 'Other').length}</p>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'appointments':
+                    const completedApps = hospitalData.appointments.filter(a => a.status === 'Completed').length;
+                    const scheduledApps = hospitalData.appointments.filter(a => a.status === 'Scheduled').length;
+                    const cancelledApps = hospitalData.appointments.filter(a => a.status === 'Cancelled').length;
+                    
+                    reportHTML += `
+                        <div class="report-card">
+                            <h5>Appointment Analysis</h5>
+                            <p><strong>Total Appointments:</strong> ${hospitalData.appointments.length}</p>
+                            <p><strong>Completed:</strong> ${completedApps}</p>
+                            <p><strong>Scheduled:</strong> ${scheduledApps}</p>
+                            <p><strong>Cancelled:</strong> ${cancelledApps}</p>
+                            <div class="chart-placeholder">Appointment Status Chart</div>
+                        </div>
+                        <div class="report-card">
+                            <h5>Appointment Types</h5>
+                            ${['Consultation', 'Follow-up', 'Emergency', 'Routine Checkup'].map(type => {
+                                const count = hospitalData.appointments.filter(a => a.type === type).length;
+                                return `<p><strong>${type}:</strong> ${count}</p>`;
+                            }).join('')}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'revenue':
+                    const totalRevenue = hospitalData.bills.reduce((sum, bill) => sum + bill.amount, 0);
+                    const paidRevenue = hospitalData.bills.filter(b => b.status === 'Paid').reduce((sum, bill) => sum + bill.amount, 0);
+                    const pendingRevenue = hospitalData.bills.filter(b => b.status === 'Pending').reduce((sum, bill) => sum + bill.amount, 0);
+                    
+                    reportHTML += `
+                        <div class="report-card">
+                            <h5>Revenue Summary</h5>
+                            <p><strong>Total Revenue:</strong> $${totalRevenue.toFixed(2)}</p>
+                            <p><strong>Paid Amount:</strong> $${paidRevenue.toFixed(2)}</p>
+                            <p><strong>Pending Amount:</strong> $${pendingRevenue.toFixed(2)}</p>
+                            <div class="chart-placeholder">Revenue Trend Chart</div>
+                        </div>
+                        <div class="report-card">
+                            <h5>Recent Invoices</h5>
+                            ${hospitalData.bills.slice(-5).map(bill => `
+                                <p><strong>${bill.patientName}:</strong> $${bill.amount.toFixed(2)} (${bill.status})</p>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'inventory':
+                    const lowStock = hospitalData.medicines.filter(m => m.stock < 50);
+                    const totalValue = hospitalData.medicines.reduce((sum, med) => sum + (med.stock * med.price), 0);
+                    
+                    reportHTML += `
+                        <div class="report-card">
+                            <h5>Inventory Overview</h5>
+                            <p><strong>Total Medicines:</strong> ${hospitalData.medicines.length}</p>
+                            <p><strong>Total Stock Value:</strong> $${totalValue.toFixed(2)}</p>
+                            <p><strong>Low Stock Items:</strong> ${lowStock.length}</p>
+                            <div class="chart-placeholder">Inventory Value Chart</div>
+                        </div>
+                        <div class="report-card">
+                            <h5>Low Stock Alert</h5>
+                            ${lowStock.map(med => `
+                                <p><strong>${med.name}:</strong> ${med.stock} units left</p>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'doctors':
+                    reportHTML += `
+                        <div class="report-card">
+                            <h5>Doctor Performance</h5>
+                            ${hospitalData.doctors.map(doctor => {
+                                const doctorApps = hospitalData.appointments.filter(a => a.doctorId === doctor.id);
+                                const completed = doctorApps.filter(a => a.status === 'Completed').length;
+                                return `
+                                    <p><strong>Dr. ${doctor.firstName} ${doctor.lastName}:</strong><br>
+                                    Appointments: ${doctorApps.length}<br>
+                                    Completed: ${completed}</p>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                    break;
+            }
+            
+            reportHTML += '</div>';
+            reportContent.innerHTML = reportHTML;
+            showNotification('Report generated successfully!', 'success');
+        }
+
+        // Initialize sample data if empty
+        if (hospitalData.patients.length === 0) {
+            hospitalData.patients = [
+                {
+                    id: 1,
+                    patientId: "P001",
+                    firstName: "John",
+                    lastName: "Smith",
+                    dob: "1980-05-15",
+                    gender: "Male",
+                    phone: "+1-555-0101",
+                    email: "john.smith@email.com",
+                    address: "123 Main St, City, State",
+                    condition: "Hypertension",
+                    doctorId: 1,
+                    status: "Active",
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    patientId: "P002",
+                    firstName: "Maria",
+                    lastName: "Garcia",
+                    dob: "1975-08-22",
+                    gender: "Female",
+                    phone: "+1-555-0102",
+                    email: "maria.g@email.com",
+                    address: "456 Oak Ave, City, State",
+                    condition: "Diabetes",
+                    doctorId: 2,
+                    status: "Active",
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            saveToStorage();
+        }
+
+        if (hospitalData.appointments.length === 0) {
+            hospitalData.appointments = [
+                {
+                    id: 1,
+                    appointmentId: "APT001",
+                    patientId: 1,
+                    patientName: "John Smith",
+                    doctorId: 1,
+                    doctorName: "Dr. Sarah Johnson",
+                    date: new Date().toISOString().split('T')[0],
+                    time: "10:00",
+                    type: "Consultation",
+                    reason: "Routine checkup and blood pressure monitoring",
+                    status: "Scheduled",
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            saveToStorage();
+        }
+    </script>
+</body>
+</html>
